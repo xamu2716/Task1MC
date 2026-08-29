@@ -1,5 +1,7 @@
 package com.example.task1mc.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -18,9 +20,11 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.task1mc.model.Product
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun ProductDetailScreen(product: Product) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -28,11 +32,22 @@ fun ProductDetailScreen(product: Product) {
     ) {
         Text(
             text = product.title,
-            modifier = Modifier.clickable { }
+            modifier = Modifier.clickable {
+                val intent = Intent(Intent.ACTION_DIAL).apply {
+                data = Uri.parse("tel:${product.id}")
+                }
+                context.startActivity(intent)
+            }
         )
         Text(
             text = product.description,
-            modifier = Modifier.clickable { }
+            modifier = Modifier.clickable {
+                val intent = Intent(Intent.ACTION_SENDTO).apply {
+                    data = Uri.parse("smsto:")
+                    putExtra("sms_body", "${product.title}: ${product.description}")
+                }
+                context.startActivity(intent)
+            }
         )
         Text(text = product.category)
         Text(text = "Tags: ${product.tags.joinToString(", ")}")
